@@ -39,7 +39,7 @@ trait Webhooks {
 	/**
 	 * Holds data for webhooks.
 	 *
-	 * @var \stdClass
+	 * @var array
 	 */
 	public $all_webhooks;
 
@@ -137,6 +137,10 @@ trait Webhooks {
 				$rest_url = $sites->site->host . '/wp-json/' . $namespace_route;
 				$rest_url = add_query_arg( [ 'key' => $sites->site->rest_api_key ], $rest_url );
 				$response = wp_remote_get( $rest_url );
+				if ( is_wp_error( $response ) ) {
+					$message[] = "{$sites->site->host}<br>{$response->get_error_message()}";
+					continue;
+				}
 				$code     = wp_remote_retrieve_response_code( $response );
 				if ( 200 !== $code ) {
 					continue;
@@ -156,9 +160,9 @@ trait Webhooks {
 			 *
 			 * @since 0.3.6
 			 *
-			 * @param array Array of slugs to remove from site data.
+			 * @param array $remove_slugs Array of slugs to remove from site data.
 			 */
-			$remove_slugs = \apply_filters( 'git_remote_updater_remove_site_data', [] );
+			$remove_slugs = apply_filters( 'git_remote_updater_remove_site_data', [] );
 			if ( ! empty( $remove_slugs ) ) {
 				$json = $this->remove_slugs_from_json( $json, $remove_slugs );
 			}
@@ -170,7 +174,7 @@ trait Webhooks {
 			 * @since 0.4.7
 			 * @return int
 			 */
-			$timeout = \apply_filters( 'git_remote_updater_repo_transient_timeout', 600 );
+			$timeout = apply_filters( 'git_remote_updater_repo_transient_timeout', 600 );
 			set_site_transient( 'git_remote_updater_repo_data', $json, $timeout );
 
 			// Display error feedback.
@@ -260,9 +264,7 @@ trait Webhooks {
 	 * @return void
 	 */
 	final public function get_all_webhooks() {
-		$parsed          = null;
 		$all_webhooks    = null;
-		$parsed_webhooks = null;
 		foreach ( (array) $this->sites as $site => $repos ) {
 			foreach ( $repos as $repo ) {
 				foreach ( $repo as $url ) {

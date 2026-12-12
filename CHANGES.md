@@ -1,4 +1,10 @@
 #### [unreleased]
+* use `class Fragen\Git_Updater\Icons` to display `core-admin` SVG icons for plugins and themes in WordPress 7.2+
+* use `core-admin/update` SVG for the admin menu icon where available
+* enqueue `css/git-remote-updater.css` to align icons with adjacent text
+* display error message when a site's REST API request fails
+* add release provenance attestation and split POT generation GA workflows
+* add composer `lint` and `format` scripts
 
 #### 3.2.0 / 2024-12-11
 * add GA to generate POT

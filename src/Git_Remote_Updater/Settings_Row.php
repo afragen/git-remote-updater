@@ -10,6 +10,8 @@
 
 namespace Fragen\Git_Remote_Updater;
 
+use Fragen\Git_Updater\Icons;
+
 /*
  * Exit if called directly.
  * PHP version check and exit.
@@ -44,6 +46,42 @@ class Settings_Row {
 	}
 
 	/**
+	 * Get icon markup for a repository type.
+	 *
+	 * Uses Git Updater's Icons class, which renders the WordPress 7.2+
+	 * core-admin SVG and falls back to Dashicons on older WordPress.
+	 *
+	 * @param string $type Repository type, `plugin` or `theme`.
+	 *
+	 * @return string
+	 */
+	private function get_icon( $type ) {
+		$dashicons = [
+			'plugin' => 'admin-plugins',
+			'theme'  => 'admin-appearance',
+		];
+
+		if ( ! isset( $dashicons[ $type ] ) ) {
+			return '&nbsp;';
+		}
+
+		$icon = class_exists( Icons::class )
+			? Icons::get( $type )
+			: '<span class="dashicons dashicons-' . $dashicons[ $type ] . '"></span>';
+
+		return $icon . '&nbsp;&nbsp;';
+	}
+
+	/**
+	 * Get the KSES allowlist used for row markup, including SVG elements and attributes.
+	 *
+	 * @return array
+	 */
+	private function allowed_html() {
+		return class_exists( Icons::class ) ? Icons::allowed_html() : wp_kses_allowed_html( 'post' );
+	}
+
+	/**
 	 * Add row to Action page for sites.
 	 *
 	 * @return void
@@ -66,10 +104,9 @@ class Settings_Row {
 			echo '</th><td>';
 
 			foreach ( $elements as $type => $repo ) {
-				$dashicon = 'plugin' === $type ? '<span class="dashicons dashicons-admin-plugins"></span>&nbsp;&nbsp;' : '&nbsp;';
-				$dashicon = 'theme' === $type ? '<span class="dashicons dashicons-admin-appearance"></span>&nbsp;&nbsp;' : $dashicon;
+				$icon = $this->get_icon( $type );
 				foreach ( $repo as $slug => $url ) {
-					echo '<p>' . wp_kses_post( $dashicon . '&nbsp;' . $slug ) . '</p>';
+					echo '<p>' . wp_kses( $icon . '&nbsp;' . esc_html( $slug ), $this->allowed_html() ) . '</p>';
 				}
 			}
 
@@ -100,12 +137,11 @@ class Settings_Row {
 			wp_nonce_field( 'git_remote_updater_nonce', 'git_remote_updater_nonce' );
 			$sites = $elements['sites'];
 			unset( $elements['sites'] );
-			$type     = $elements['type'];
-			$dashicon = 'plugin' === $type ? '<span class="dashicons dashicons-admin-plugins"></span>&nbsp;&nbsp;' : '&nbsp;';
-			$dashicon = 'theme' === $type ? '<span class="dashicons dashicons-admin-appearance"></span>&nbsp;&nbsp;' : $dashicon;
+			$type = $elements['type'];
+			$icon = $this->get_icon( $type );
 			echo '<tr valign="top">';
 			echo '<th scope="row">';
-			echo wp_kses_post( $dashicon . '&nbsp;' . $slug );
+			echo wp_kses( $icon . '&nbsp;' . esc_html( $slug ), $this->allowed_html() );
 			echo '</th><td>';
 
 			foreach ( $sites as $site ) {

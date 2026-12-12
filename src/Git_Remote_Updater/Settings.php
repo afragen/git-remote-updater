@@ -29,7 +29,7 @@ class Settings {
 	 * @return void
 	 */
 	public function load_hooks() {
-		$this->load_js();
+		$this->load_assets();
 		add_action( is_multisite() ? 'network_admin_menu' : 'admin_menu', [ $this, 'add_plugin_menu' ] );
 		add_action( 'admin_init', [ new Updater(), 'update' ] );
 		add_action( 'admin_init', [ $this, 'update_settings' ] );
@@ -41,6 +41,14 @@ class Settings {
 	 */
 	public function add_plugin_menu() {
 		$capability = is_multisite() ? 'manage_network_options' : 'manage_options';
+		$menu_icon  = 'dashicons-update';
+
+		if ( function_exists( 'wp_is_valid_icon_name' )
+			&& class_exists( 'WP_Icons_Registry' )
+			&& \WP_Icons_Registry::get_instance()->is_registered( 'core-admin/update' )
+		) {
+			$menu_icon = 'core-admin/update';
+		}
 
 		add_menu_page(
 			esc_html__( 'Git Remote Updater', 'git-remote-updater' ),
@@ -48,7 +56,7 @@ class Settings {
 			$capability,
 			'git-remote-updater',
 			[ $this, 'create_admin_page' ],
-			'dashicons-update',
+			$menu_icon,
 			null
 		);
 
@@ -183,11 +191,11 @@ class Settings {
 	}
 
 	/**
-	 * Load javascript for Install.
+	 * Load javascript and styles for the Update page.
 	 *
 	 * @return void
 	 */
-	public function load_js() {
+	public function load_assets() {
 		// phpcs:ignore WordPress.Security.NonceVerification
 		if ( isset( $_GET['page'] ) && 'git-remote-updater' === $_GET['page'] ) {
 			add_action(
@@ -196,6 +204,9 @@ class Settings {
 					// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NoExplicitVersion
 					wp_register_script( 'git-remote-updater-actions', plugins_url( basename( dirname( __DIR__, 2 ) ) . '/js/git-remote-updater-switcher.js' ), [], false, true );
 					wp_enqueue_script( 'git-remote-updater-actions' );
+					// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NoExplicitVersion
+					wp_register_style( 'git-remote-updater', plugins_url( basename( dirname( __DIR__, 2 ) ) . '/css/git-remote-updater.css' ), [], false );
+					wp_enqueue_style( 'git-remote-updater' );
 				}
 			);
 		}

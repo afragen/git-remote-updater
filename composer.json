@@ -46,8 +46,7 @@
         "wp-coding-standards/wpcs": "^3.0.0"
     },
     "scripts": {
-        "wpcs": [
-            "vendor/bin/phpcbf .; vendor/bin/phpcs ."
-        ]
+        "lint": "@php ./vendor/bin/phpcs .",
+        "format": "@php ./vendor/bin/phpcbf ."
     }
 }
