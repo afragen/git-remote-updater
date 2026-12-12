@@ -14,15 +14,15 @@
  * Description:       Allows you to easily update Git Updater repositories in bulk via REST API endpoint updating. Requires Git Updater PRO.
  * Author:            Andy Fragen
  * Author URI:        https://github.com/afragen
- * Version:           3.2.0
+ * Version:           4.0.0
  * License:           MIT
  * Network:           true
  * Domain Path:       /languages
  * Text Domain:       git-remote-updater
  * GitHub Plugin URI: https://github.com/afragen/git-remote-updater
  * GitHub Languages:  https://github.com/afragen/git-remote-updater-translations
- * Requires PHP:      7.2
- * Requires at least: 5.9
+ * Requires PHP:      8.0
+ * Requires at least: 6.2
  */
 
 namespace Fragen\Git_Remote_Updater;

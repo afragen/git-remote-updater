@@ -71,19 +71,37 @@ class Site_List_Table extends \WP_List_Table {
 	 * For more detailed insight into how columns are handled, take a look at
 	 * WP_List_Table::single_row_columns()
 	 *
-	 * @param  array $item        A singular item (one full row's worth of data).
-	 * @param  array $column_name The name/slug of the column to be processed.
+	 * @param  array  $item        A singular item (one full row's worth of data).
+	 * @param  string $column_name The name/slug of the column to be processed.
 	 * @return string Text or HTML to be placed inside the column <td>
 	 **************************************************************************/
 	public function column_default( $item, $column_name ) {
 		switch ( $column_name ) {
 			case 'site':
+				return esc_html( isset( $item['site'] ) ? $item['site'] : '' );
 			case 'api_key':
-				return $item[ $column_name ];
+				return $this->column_api_key( $item );
 			default:
-				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
-				return print_r( $item, true ); // Show the whole array for troubleshooting purposes.
+				return '';
 		}
+	}
+
+	/**
+	 * Masked REST API key column.
+	 *
+	 * @param array $item A singular item.
+	 *
+	 * @return string
+	 */
+	public function column_api_key( $item ) {
+		$key = isset( $item['api_key'] ) ? (string) $item['api_key'] : '';
+		if ( '' === $key ) {
+			return '';
+		}
+
+		$suffix = strlen( $key ) > 4 ? substr( $key, -4 ) : '';
+
+		return esc_html( '••••' . $suffix );
 	}
 
 	/** ************************************************************************
@@ -102,25 +120,21 @@ class Site_List_Table extends \WP_List_Table {
 	 * @return string Text to be placed inside the column <td> (site title only)
 	 **************************************************************************/
 	public function column_site( $item ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$page     = isset( $_REQUEST['page'] ) ? sanitize_title_with_dashes( wp_unslash( $_REQUEST['page'] ) ) : null;
-		$location = add_query_arg( 'page', $page, '' );
-
 		// Build row actions.
 		$actions = [
-			// 'edit'   => sprintf( '<a href="%s&action=%s&site=%s">Edit</a>', $location, 'edit', $item['ID'] ),
-			'delete' => sprintf( '<a href="%s&action=%s&slug=%s">Delete</a>', wp_nonce_url( $location, 'delete_row_item', '_wpnonce_row_action_delete' ), 'delete_row_item', $item['ID'] ),
+			'delete' => sprintf(
+				'<button type="submit" name="slug" value="%s" class="button-link">%s</button>',
+				esc_attr( isset( $item['ID'] ) ? $item['ID'] : '' ),
+				esc_html__( 'Delete', 'git-remote-updater' )
+			),
 		];
 
 		// Return the title contents.
 		return sprintf(
 			/* translators: 1: title, 2: ID, 3: row actions */
 			'%1$s <span style="color:silver">(id:%2$s)</span>%3$s',
-			/*$1%s*/
-			$item['site'],
-			/*$2%s*/
-			$item['ID'],
-			/*$3%s*/
+			esc_html( isset( $item['site'] ) ? $item['site'] : '' ),
+			esc_html( isset( $item['ID'] ) ? $item['ID'] : '' ),
 			$this->row_actions( $actions )
 		);
 	}
@@ -137,10 +151,8 @@ class Site_List_Table extends \WP_List_Table {
 	public function column_cb( $item ) {
 		return sprintf(
 			'<input type="checkbox" name="%1$s[]" value="%2$s" />',
-			/*$1%s*/
-			$this->_args['singular'],  // Let's simply repurpose the table's singular label ("site").
-			/*$2%s*/
-			$item['ID']                // The value of the checkbox should be the record's id.
+			esc_attr( $this->_args['singular'] ),
+			esc_attr( isset( $item['ID'] ) ? $item['ID'] : '' )
 		);
 	}
 
@@ -159,7 +171,7 @@ class Site_List_Table extends \WP_List_Table {
 	 **************************************************************************/
 	public function get_columns() {
 		$columns = [
-			// 'cb'      => '<input type="checkbox" />', // Render a checkbox instead of text.
+			// The checkbox column is intentionally omitted.
 			'site'    => esc_html__( 'Site', 'git-remote-updater' ),
 			'api_key' => esc_html__( 'REST API key', 'git-remote-updater' ),
 		];
@@ -184,7 +196,6 @@ class Site_List_Table extends \WP_List_Table {
 	public function get_sortable_columns() {
 		$sortable_columns = [
 			'site' => [ 'site', false ],     // true means it's already sorted.
-			// 'api_key' => [ 'api_key', false ],
 		];
 
 		return $sortable_columns;
@@ -220,24 +231,52 @@ class Site_List_Table extends \WP_List_Table {
 	 * @see $this->prepare_items()
 	 **************************************************************************/
 	public function process_bulk_action() {
-		// Detect when a bulk action is being triggered...
-		if ( ! isset( $_REQUEST['_wpnonce_row_action_delete'] )
-				|| ! \wp_verify_nonce( \sanitize_key( \wp_unslash( $_REQUEST['_wpnonce_row_action_delete'] ) ), 'delete_row_item' )
-			) {
+		if ( ! isset( $_POST['_wpnonce_list'], $_POST['slug'] ) ) {
 			return;
 		}
-		$slugs = isset( $_REQUEST['slug'] ) ? sanitize_key( wp_unslash( $_REQUEST['slug'] ) ) : null;
-		$slugs = is_array( $slugs ) ? $slugs : (array) $slugs;
+
+		if ( ! current_user_can( Settings::required_capability() ) ) {
+			wp_die(
+				esc_html__( 'Sorry, you are not allowed to do that.', 'git-remote-updater' ),
+				'',
+				[ 'response' => 403 ]
+			);
+		}
+
+		if ( ! is_string( $_POST['_wpnonce_list'] )
+			|| ! \wp_verify_nonce( \sanitize_key( \wp_unslash( $_POST['_wpnonce_list'] ) ), 'process-items' )
+		) {
+			wp_die(
+				esc_html__( 'Sorry, you are not allowed to do that.', 'git-remote-updater' ),
+				'',
+				[ 'response' => 403 ]
+			);
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Each entry is unslashed and sanitized below.
+		$slugs = is_array( $_POST['slug'] ) ? $_POST['slug'] : [ $_POST['slug'] ];
+		$slugs = array_filter(
+			array_map(
+				function ( $slug ) {
+					return is_string( $slug ) ? sanitize_key( wp_unslash( $slug ) ) : '';
+				},
+				$slugs
+			)
+		);
+
+		$changed = false;
 		foreach ( $slugs as $slug ) {
 			foreach ( self::$options as $key => $option ) {
-				if ( in_array( $slug, $option, true ) ) {
+				if ( isset( $option['ID'] ) && $option['ID'] === $slug ) {
 					unset( self::$options[ $key ] );
-					update_site_option( 'git_remote_updater', self::$options );
+					$changed = true;
 				}
 			}
 		}
-		if ( 'edit' === $this->current_action() ) {
-			wp_die( esc_html__( 'Items would go to edit when we write that code.', 'git-remote-updater' ) );
+
+		if ( $changed ) {
+			update_site_option( 'git_remote_updater', self::$options );
+			delete_site_transient( 'git_remote_updater_repo_data' );
 		}
 	}
 
@@ -248,7 +287,7 @@ class Site_List_Table extends \WP_List_Table {
 	 * $this->set_pagination_args(), although the following properties and methods
 	 * are frequently interacted with here...
 	 *
-	 * @global WPDB $wpdb
+	 * @global \WPDB $wpdb
 	 * @uses $this->_column_headers
 	 * @uses $this->items
 	 * @uses $this->get_columns()
@@ -370,11 +409,20 @@ class Site_List_Table extends \WP_List_Table {
 	 */
 	public function usort_reorder( $a, $b ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
-		$orderby = ( ! empty( $_REQUEST['orderby'] ) ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : 'site'; // If no sort, default to site.
-		$order   = ( ! empty( $_REQUEST['order'] ) ) ? sanitize_key( wp_unslash( $_REQUEST['order'] ) ) : 'asc'; // If no order, default to asc.
+		$orderby = isset( $_REQUEST['orderby'] ) && is_string( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : 'site';
+		$order   = isset( $_REQUEST['order'] ) && is_string( $_REQUEST['order'] ) ? sanitize_key( wp_unslash( $_REQUEST['order'] ) ) : 'asc';
 		// phpcs:enable
-		$result = strcmp( $a[ $orderby ], $b[ $orderby ] ); // Determine sort order.
-		return ( 'asc' === $order ) ? $result : -$result; // Send final sort direction to usort.
+
+		if ( ! in_array( $orderby, array_keys( $this->get_sortable_columns() ), true ) ) {
+			$orderby = 'site';
+		}
+		$order = 'desc' === $order ? 'desc' : 'asc';
+
+		$left   = isset( $a[ $orderby ] ) ? (string) $a[ $orderby ] : '';
+		$right  = isset( $b[ $orderby ] ) ? (string) $b[ $orderby ] : '';
+		$result = strcmp( $left, $right );
+
+		return ( 'asc' === $order ) ? $result : -$result;
 	}
 
 	/**
@@ -392,7 +440,7 @@ class Site_List_Table extends \WP_List_Table {
 		echo '<h2>' . esc_html__( 'Settings', 'git-remote-updater' ) . '</h2>';
 
 		// Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions.
-		echo '<form id="sites-list" method="get">';
+		echo '<form id="sites-list" method="post">';
 		wp_nonce_field( 'process-items', '_wpnonce_list' );
 
 		// For plugins, we also need to ensure that the form posts back to our current page.
