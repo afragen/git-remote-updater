@@ -1,4 +1,6 @@
 #### [unreleased]
+
+#### 4.0.0 / 2026-12-12
 * add `SECURITY-REVIEW.md` documenting findings and remediation guidance
 * add offline security PoC harness in `tests/security/`
 * move GitHub Actions workflows to `.github/workflows/` so they run
