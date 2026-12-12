@@ -1,38 +1,43 @@
-# Copyright (C) 2022 Andy Fragen
+# Copyright (C) 2026 Andy Fragen
 # This file is distributed under the MIT.
 msgid ""
 msgstr ""
-"Project-Id-Version: Git Remote Updater 3.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/git-remote-updater\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2022-04-25T05:46:19+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.6.0\n"
+"POT-Creation-Date: 2026-12-12T22:05:18+00:00\n"
+"Project-Id-Version: Git Remote Updater 4.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/afragen/git-remote-updater/issues\n"
 "X-Domain: git-remote-updater\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: src/Git_Remote_Updater/Settings.php:46
-#: src/Git_Remote_Updater/Settings.php:84
+#: git-remote-updater.php:12
+#: src/Git_Remote_Updater/Settings.php:54
+#: src/Git_Remote_Updater/Settings.php:97
 msgid "Git Remote Updater"
 msgstr ""
 
 #. Plugin URI of the plugin
+#: git-remote-updater.php:13
 msgid "https://github.com/afragen/git-remote-updater"
 msgstr ""
 
 #. Description of the plugin
+#: git-remote-updater.php:14
 msgid "Allows you to easily update Git Updater repositories in bulk via REST API endpoint updating. Requires Git Updater PRO."
 msgstr ""
 
 #. Author of the plugin
+#: git-remote-updater.php:15
 msgid "Andy Fragen"
 msgstr ""
 
 #. Author URI of the plugin
+#: git-remote-updater.php:16
 msgid "https://github.com/afragen"
 msgstr ""
 
@@ -48,75 +53,83 @@ msgstr ""
 msgid "Show Sites"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:47
+#: src/Git_Remote_Updater/Settings.php:55
 msgctxt "Menu item"
 msgid "Git Remote Updater"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:57
-#: src/Git_Remote_Updater/Settings.php:58
-#: src/Git_Remote_Updater/Settings_Row.php:77
-#: src/Git_Remote_Updater/Settings_Row.php:116
+#: src/Git_Remote_Updater/Settings.php:65
+#: src/Git_Remote_Updater/Settings.php:66
+#: src/Git_Remote_Updater/Settings_Row.php:114
+#: src/Git_Remote_Updater/Settings_Row.php:152
 msgid "Update"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:66
-#: src/Git_Remote_Updater/Settings.php:67
-#: src/Git_Remote_Updater/Site_List_Table.php:392
+#: src/Git_Remote_Updater/Settings.php:74
+#: src/Git_Remote_Updater/Settings.php:75
+#: src/Git_Remote_Updater/Site_List_Table.php:440
 msgid "Settings"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:96
+#: src/Git_Remote_Updater/Settings.php:102
+msgid "The site URL must be a valid HTTPS URL, or HTTP for local sites, without credentials, query, or fragment."
+msgstr ""
+
+#: src/Git_Remote_Updater/Settings.php:115
 msgid "Add Site"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:217
+#: src/Git_Remote_Updater/Settings.php:145
+#: src/Git_Remote_Updater/Site_List_Table.php:240
+#: src/Git_Remote_Updater/Site_List_Table.php:250
+#: src/Git_Remote_Updater/Updater.php:39
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: src/Git_Remote_Updater/Settings.php:318
 msgid "Add Site Data"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:224
+#: src/Git_Remote_Updater/Settings.php:325
 msgid "Site URL"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:232
-#: src/Git_Remote_Updater/Site_List_Table.php:164
+#: src/Git_Remote_Updater/Settings.php:333
+#: src/Git_Remote_Updater/Site_List_Table.php:176
 msgid "REST API key"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings.php:248
-msgid "URI is case sensitive."
+#: src/Git_Remote_Updater/Settings.php:349
+msgid "HTTPS required, except HTTP for local sites. URI is case sensitive."
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings_Row.php:42
+#: src/Git_Remote_Updater/Settings_Row.php:44
 msgid "Please add a site config to your Settings."
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings_Row.php:54
-#: src/Git_Remote_Updater/Site_List_Table.php:163
+#: src/Git_Remote_Updater/Settings_Row.php:92
+#: src/Git_Remote_Updater/Site_List_Table.php:175
 msgid "Site"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings_Row.php:56
+#: src/Git_Remote_Updater/Settings_Row.php:94
 msgid "Repositories"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings_Row.php:58
-#: src/Git_Remote_Updater/Settings_Row.php:95
+#: src/Git_Remote_Updater/Settings_Row.php:96
+#: src/Git_Remote_Updater/Settings_Row.php:132
 msgid "Action"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings_Row.php:91
+#: src/Git_Remote_Updater/Settings_Row.php:128
 msgid "Repository"
 msgstr ""
 
-#: src/Git_Remote_Updater/Settings_Row.php:93
+#: src/Git_Remote_Updater/Settings_Row.php:130
 msgid "Sites"
 msgstr ""
 
-#: src/Git_Remote_Updater/Site_List_Table.php:209
+#: src/Git_Remote_Updater/Site_List_Table.php:128
+#: src/Git_Remote_Updater/Site_List_Table.php:220
 msgid "Delete"
-msgstr ""
-
-#: src/Git_Remote_Updater/Site_List_Table.php:240
-msgid "Items would go to edit when we write that code."
 msgstr ""
