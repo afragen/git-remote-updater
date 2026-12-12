@@ -63,8 +63,8 @@ class Actions {
 			echo '<h3>' . esc_html__( 'Update Feedback', 'git-remote-updater' ) . '</h3>';
 			foreach ( $feedback as $repo_feedback ) {
 				echo '<div><p>';
-				foreach ( $repo_feedback as $message ) {
-					echo wp_kses_post( $message ) . '<br>';
+				foreach ( (array) $repo_feedback as $message ) {
+					echo esc_html( (string) $message ) . '<br>';
 				}
 				echo '</p></div>';
 			}

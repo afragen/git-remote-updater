@@ -100,7 +100,7 @@ class Settings_Row {
 			wp_nonce_field( 'git_remote_updater_nonce', 'git_remote_updater_nonce' );
 			echo '<tr valign="top">';
 			echo '<th scope="row">';
-			echo wp_kses_post( $site );
+			echo esc_html( $site );
 			echo '</th><td>';
 
 			foreach ( $elements as $type => $repo ) {
@@ -145,7 +145,7 @@ class Settings_Row {
 			echo '</th><td>';
 
 			foreach ( $sites as $site ) {
-				echo '<p>' . wp_kses_post( $site ) . '</p>';
+				echo '<p>' . esc_html( $site ) . '</p>';
 			}
 
 			echo '</td><td style="vertical-align:top">';

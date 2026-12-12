@@ -1,4 +1,17 @@
 #### [unreleased]
+* add `SECURITY-REVIEW.md` documenting findings and remediation guidance
+* add offline security PoC harness in `tests/security/`
+* move GitHub Actions workflows to `.github/workflows/` so they run
+* require `manage_options`/`manage_network_options` in all state-changing handlers
+* require HTTPS site URLs, except HTTP for local/private hosts
+* pin webhook requests to the configured host and keep its scheme
+* disallow HTTP redirects when contacting configured sites
+* validate remote namespaces, slugs, branches, and tags before building webhooks
+* bound webhook retries (default 3, filterable via `git_remote_updater_webhook_attempts`)
+* mask the REST API key in the Settings list table and API-key field
+* invalidate cached repo data when sites are added or deleted
+* delete sites via POST with a verified nonce and escape list-table output
+* pin GitHub Actions to commit SHAs and add Dependabot updates
 * use `class Fragen\Git_Updater\Icons` to display `core-admin` SVG icons for plugins and themes in WordPress 7.2+
 * use `core-admin/update` SVG for the admin menu icon where available
 * enqueue `css/git-remote-updater.css` to align icons with adjacent text
